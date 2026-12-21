@@ -48,3 +48,9 @@ export const createRefreshToken = async (hashedToken: string, expiresAt: Date, u
         },
     });
 };
+
+export const deleteRefreshToken = async (hashedToken: string) => {
+    return prisma.refreshToken.deleteMany({
+        where: { hashedToken },
+    });
+}
