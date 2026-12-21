@@ -1,8 +1,7 @@
 import {signAccessToken, hashToken} from "../../lib/token.js"
-import { hashPassword } from "../../lib/password.js"
-import { createUser } from "../repositories/auth.repository.js"
+import { hashPassword, comparePassword } from "../../lib/password.js"
+import { createUser, getUserByEmail } from "../repositories/auth.repository.js"
 import { createRefreshToken } from "../repositories/auth.repository.js"
-import bcrypt from "bcryptjs"
 import crypto from "crypto"
 
 
@@ -23,4 +22,18 @@ export const makeUser = async (name: string, email: string, password: string, av
     const tokens = await issueToken(user.id)
 
     return { user, tokens } 
+}
+    
+export const logUser = async (email: string, password: string) => {
+    const user = await getUserByEmail(email)
+    if (!user) return null
+
+    const { password: _, ...safeUser } = user
+
+    const isPasswordValid = await comparePassword(password, user.password)
+    if (!isPasswordValid) return null
+
+    const tokens = await issueToken(user.id)
+
+    return { user: safeUser, tokens }
 }
