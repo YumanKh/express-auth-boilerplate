@@ -15,7 +15,7 @@ export const register = async (req: Request, res: Response) => {
     try {
         const { user, tokens } = await makeUser(userData.name, userData.email, userData.password, userData.avatar)
         
-        res.status(201).cookie("refreshToken", tokens.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production" }).json({ user, accessToken: tokens.accessToken })
+        res.status(201).cookie("refreshToken", tokens.refreshToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", maxAge: 30 * 24 * 60 * 60 * 100, sameSite: "strict", path: "/auth" }).json({ user, accessToken: tokens.accessToken })
         return
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" })
