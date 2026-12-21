@@ -54,3 +54,20 @@ export const deleteRefreshToken = async (hashedToken: string) => {
         where: { hashedToken },
     });
 }
+
+export const deleteRefreshTokenById = async (tokenId: number) => {
+    return prisma.refreshToken.delete({
+        where: { id: tokenId },
+    });
+};
+
+export const findRefreshToken = async (hashedToken: string) => {
+    return prisma.refreshToken.findUnique({
+        where: { hashedToken },
+        select: {
+            id: true,
+            userId: true,
+            expiresAt: true,
+        },
+    });
+};

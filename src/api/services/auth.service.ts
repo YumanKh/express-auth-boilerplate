@@ -1,6 +1,6 @@
 import {signAccessToken, hashToken} from "../../lib/token.js"
 import { hashPassword, comparePassword } from "../../lib/password.js"
-import { createUser, getUserByEmail, createRefreshToken, deleteRefreshToken } from "../repositories/auth.repository.js"
+import { createUser, getUserByEmail, createRefreshToken, deleteRefreshToken, findRefreshToken, deleteRefreshTokenById, getUser } from "../repositories/auth.repository.js"
 import crypto from "crypto"
 
 const REFRESH_TOKEN_DURATION_MS = 30 * 24 * 60 * 60 * 1000
@@ -39,3 +39,26 @@ export const logUser = async (email: string, password: string) => {
 export const logoutUser = async (refreshToken: string) => {
     return await deleteRefreshToken(hashToken(refreshToken))
 }
+
+export const refreshTokens = async (refreshToken: string) => {
+    const hashedToken = hashToken(refreshToken)
+    const token = await findRefreshToken(hashedToken)
+
+    if (!token) {
+        return null
+    }
+
+    if (token.expiresAt.getTime() < Date.now()) {
+        await deleteRefreshTokenById(token.id)
+        return null
+    }
+
+    const user = await getUser(token.userId)
+    if (!user) {
+        return null
+    }
+
+    await deleteRefreshTokenById(token.id)
+    const { refreshToken: newRefreshToken, accessToken } = await issueToken(token.userId)
+    return { user, tokens: { accessToken: accessToken, refreshToken: newRefreshToken } }
+};
