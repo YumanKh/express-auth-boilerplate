@@ -20,3 +20,14 @@ export const loginLimiter = ratelimit({
 
     skip: () => config.NODE_ENV === 'test'
 })
+
+export const refreshLimiter = ratelimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100,
+    message: 'Too many refresh attempts, try again later.',
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => req.cookies?.refreshToken ?? req.ip,
+
+    skip: () => config.NODE_ENV === 'test'
+})

@@ -1,5 +1,6 @@
 import {signAccessToken, hashToken} from "../../lib/token.js"
 import { hashPassword, comparePassword } from "../../lib/password.js"
+import { generateDeviceId } from "../../lib/deviceId.js"
 import { createUser, getUserByEmail, createRefreshToken, deleteRefreshToken, findRefreshToken, deleteRefreshTokenById, getUser } from "../repositories/auth.repository.js"
 import crypto from "crypto"
 
@@ -14,12 +15,13 @@ const issueToken = async (userId: number) => {
     return { accessToken: accessToken, refreshToken: refreshToken }
 }
 
-export const makeUser = async (name: string, email: string, password: string, avatar?: string) => {
+export const registerUser = async (name: string, email: string, password: string, avatar?: string) => {
     const hashedPassword = await hashPassword(password)
     const user = await createUser(name, email, hashedPassword, avatar)
     const tokens = await issueToken(user.id)
+    const deviceId = generateDeviceId()
 
-    return { user, tokens } 
+    return { user, tokens, deviceId } 
 }
     
 export const logUser = async (email: string, password: string) => {
@@ -33,7 +35,9 @@ export const logUser = async (email: string, password: string) => {
 
     const tokens = await issueToken(user.id)
 
-    return { user: safeUser, tokens }
+    const deviceId = generateDeviceId()
+
+    return { user: safeUser, tokens, deviceId }
 }
 
 export const logoutUser = async (refreshToken: string) => {
