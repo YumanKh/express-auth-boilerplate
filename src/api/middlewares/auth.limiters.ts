@@ -27,7 +27,7 @@ export const refreshLimiter = ratelimit({
     message: 'Too many refresh attempts, try again later.',
     standardHeaders: true,
     legacyHeaders: false,
-    keyGenerator: (req) => req.cookies?.refreshToken ?? req.ip,
+    keyGenerator: (req) => req.cookies?.deviceId ?? req.ip,
 
     skip: () => config.NODE_ENV === 'test'
 })
