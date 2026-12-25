@@ -11,3 +11,7 @@ export const updateUserPasswordSchema = z.object({
     currentPassword: z.string().min(1),
     newPassword: z.string().min(10).max(128)
 })
+
+export const deleteUserSchema = z.object({
+    password: z.string().min(10)
+})

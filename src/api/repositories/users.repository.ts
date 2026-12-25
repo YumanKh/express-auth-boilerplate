@@ -20,3 +20,9 @@ export const modifyUserPassword = async (userId: number, hashedPassword: string)
         data: { password: hashedPassword }
     })
 }
+
+export const removeUser = async (userId: number) => {
+    return prisma.user.deleteMany({
+        where: { id: userId }
+    })
+}

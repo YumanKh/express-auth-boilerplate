@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
-import { updateUserDataSchema, updateUserPasswordSchema } from "../../schemas/users.schema.js"
-import { updateUserData, updateUserPassword } from "../services/users.service.js"
+import { deleteUserSchema, updateUserDataSchema, updateUserPasswordSchema } from "../../schemas/users.schema.js"
+import { deleteUserAccount, updateUserData, updateUserPassword } from "../services/users.service.js"
 
 export const updateData = async (req: Request, res: Response) => {
     const userId = req.userId
@@ -53,6 +53,34 @@ export const updatePassword = async (req: Request, res: Response) => {
         }
 
         res.status(200).json({ updated: true })
+    } catch (error) {
+        res.status(500).json({ error: "Internal Server Error" })
+    }
+}
+
+export const deleteAccount = async (req: Request, res: Response) => {
+    const userId = req.userId
+    const result = deleteUserSchema.safeParse(req.body)
+
+    if (!userId) {
+        res.status(401).json({ error: "Unauthorized" })
+        return
+    }
+
+    if (!result.success) {
+        res.status(400).json({ error: "Invalid Request Body" })
+        return
+    }
+
+    try {
+        const deleted = await deleteUserAccount(userId, result.data.password)
+
+        if (!deleted) {
+            res.status(401).json({ error: "Invalid Credentials" })
+            return
+        }
+
+        res.status(200).clearCookie("refreshToken", { path: "/auth" }).clearCookie("deviceId", { path: "/auth" }).json({ deleted: true })
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" })
     }
