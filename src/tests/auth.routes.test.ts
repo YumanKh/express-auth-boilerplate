@@ -35,6 +35,22 @@ describe("POST /auth/register", () => {
         expect(res.status).toBe(201)
     })
 
+    it("should return 409 when with registering with an already existing email", async () => {
+        await supertest(app).post("/auth/register").send({
+            name: "Test User",
+            email: "test@test.com",
+            password: "password123"
+        })
+
+        const res = await supertest(app).post("/auth/register").send({
+            name: "Test User",
+            email: "test@test.com",
+            password: "password123"
+        })
+
+        expect(res.status).toBe(409)
+    })
+
     it("should return 400 when with invalid username", async () => {
         const res = await supertest(app).post("/auth/register").send({
             name: "T",

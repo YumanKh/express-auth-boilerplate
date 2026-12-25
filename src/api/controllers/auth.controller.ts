@@ -3,6 +3,7 @@ import type { Request, Response } from "express"
 import { registerSchema, loginSchema } from "../../schemas/auth.schema.js"
 import { COOKIE_CONFIG } from "../../lib/cookieConfig.js"
 import { generateDeviceId } from "../../lib/deviceId.js"
+import { Prisma } from "@prisma/client"
 
 export const register = async (req: Request, res: Response) => {
     const result = registerSchema.safeParse(req.body)
@@ -19,6 +20,10 @@ export const register = async (req: Request, res: Response) => {
         
         res.status(201).cookie("deviceId", deviceId, COOKIE_CONFIG).cookie("refreshToken", tokens.refreshToken, COOKIE_CONFIG).json({ user, accessToken: tokens.accessToken })
     } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+            res.status(409).json({ error: "User with this email already exists" })
+            return
+        }
         res.status(500).json({ error: "Internal Server Error" })
     }
 }
