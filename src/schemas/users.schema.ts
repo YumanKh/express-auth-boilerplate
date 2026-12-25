@@ -6,3 +6,8 @@ export const updateUserDataSchema = z.object({
 }).refine((data) => Object.values(data).some((v) => v !== undefined), {
     message: "At least one field is required"
 })
+
+export const updateUserPasswordSchema = z.object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(10).max(128)
+})
