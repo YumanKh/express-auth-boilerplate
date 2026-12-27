@@ -272,7 +272,6 @@ Deliberate omissions, each a decision rather than an oversight:
 - Roles and permissions. Authentication is here, authorization is domain-specific.
 - OAuth providers.
 - Refresh token revocation on password change.
-- A `409` on profile update when the new email is already taken. It currently surfaces as a `500`.
 
 ## License
 
