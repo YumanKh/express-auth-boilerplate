@@ -17,7 +17,7 @@ export const updateData = async (req: Request, res: Response) => {
     }
 
     try {
-        const updated = await updateUserData(userId, result.data.name, result.data.avatar)
+        const updated = await updateUserData(userId, result.data.name, result.data.email, result.data.avatar)
 
         if (!updated) {
             res.status(404).json({ error: "User Not Found" })

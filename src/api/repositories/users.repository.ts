@@ -1,9 +1,9 @@
 import { prisma } from "../../lib/prisma.js"
 
-export const modifyUserData = async (userId: number, name?: string, avatar?: string) => {
+export const modifyUserData = async (userId: number, name?: string, email?: string, avatar?: string) => {
     return prisma.user.updateMany({
         where: { id: userId },
-        data: { name, avatar }
+        data: { name, email, avatar }
     })
 }
 

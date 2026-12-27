@@ -1,8 +1,8 @@
 import { getUserPassword, modifyUserData, modifyUserPassword, removeUser } from "../repositories/users.repository.js"
 import { hashPassword, comparePassword } from "../../lib/password.js"
 
-export const updateUserData = async (userId: number, name?: string, avatar?: string) => {
-    const result = await modifyUserData(userId, name, avatar)
+export const updateUserData = async (userId: number, name?: string, email?: string, avatar?: string) => {
+    const result = await modifyUserData(userId, name, email, avatar)
     if (result.count === 0) return null
 
     return true

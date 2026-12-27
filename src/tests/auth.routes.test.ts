@@ -4,19 +4,9 @@ import { describe, it, expect, beforeEach } from "vitest"
 import { prisma } from "../lib/prisma.js"
 import { config } from "../config.js"
 
-
 if (!config.DATABASE_URL?.includes("auth_boilerplate_test")) {
     throw new Error("Tests must run on the test database")
 }
-
-const getRefreshCookie = (response: supertest.Response) => {
-    const cookies = response.headers["set-cookie"] as unknown as string[]
-    return cookies.find((cookie) => cookie.startsWith("refreshToken="))!
-};
-
-const getRefreshToken = (response: supertest.Response) => {
-    return getRefreshCookie(response).split(";")[0].replace("refreshToken=", "")
-};
 
 beforeEach(async () => {
     await prisma.refreshToken.deleteMany()
@@ -107,7 +97,6 @@ describe("POST /auth/login", () => {
             password: "password123"
         })
 
-        console.log(res.body)
         expect(res.status).toBe(200)
     })
 
@@ -123,7 +112,6 @@ describe("POST /auth/login", () => {
             password: "password"
         })
 
-        console.log(res.body)
         expect(res.status).toBe(400)
     })
 
@@ -139,7 +127,6 @@ describe("POST /auth/login", () => {
             password: "password123456"
         })
 
-        console.log(res.body)
         expect(res.status).toBe(401)
     })
 
@@ -155,7 +142,6 @@ describe("POST /auth/login", () => {
             password: "password123"
         })
 
-        console.log(res.body)
         expect(res.status).toBe(401)
     })
 
@@ -176,7 +162,6 @@ describe("POST /auth/logout", () => {
         })
 
         const res = await supertest(app).post("/auth/logout").set("Cookie", "refreshToken=valid-refresh-token")
-        console.log(res.body)
         expect(res.status).toBe(200)
     })
 
@@ -193,7 +178,6 @@ describe("POST /auth/logout", () => {
         })
 
         const res = await supertest(app).post("/auth/logout")
-        console.log(res.body)
         expect(res.status).toBe(401)
     })
 
@@ -216,7 +200,6 @@ describe("POST /auth/refresh", () => {
         const cookies = login.headers["set-cookie"]
 
         const res = await supertest(app).post("/auth/refresh").set("Cookie", cookies)
-        console.log(res.body)
         expect(res.status).toBe(200)
     })
 
@@ -227,13 +210,12 @@ describe("POST /auth/refresh", () => {
             password: "password123"
         })
 
-        const login = await supertest(app).post("/auth/login").send({
+        await supertest(app).post("/auth/login").send({
             email: "test@test.com",
             password: "password123"
         })
 
         const res = await supertest(app).post("/auth/refresh")
-        console.log(res.body)
         expect(res.status).toBe(401)
     })
 
@@ -244,7 +226,7 @@ describe("POST /auth/refresh", () => {
             password: "password123"
         })
 
-        const login = await supertest(app).post("/auth/login").send({
+        await supertest(app).post("/auth/login").send({
             email: "test@test.com",
             password: "password123"
         })
@@ -252,7 +234,6 @@ describe("POST /auth/refresh", () => {
         const cookies = "bad-cookie"
 
         const res = await supertest(app).post("/auth/refresh").set("Cookie", cookies)
-        console.log(res.body)
         expect(res.status).toBe(401)
     })
 
