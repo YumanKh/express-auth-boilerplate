@@ -1,12 +1,12 @@
 # Express Auth Boilerplate
 
 ![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-6-2D3748?logo=prisma&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue)
+![License](https://img.shields.io/badge/License-0BSD-lightgrey)
 
 A production-shaped authentication starter for Express and TypeScript. Clone it, point it at a database, and start writing your own routes instead of rewriting registration, login and token rotation for the fifth time.
 
@@ -43,7 +43,7 @@ A production-shaped authentication starter for Express and TypeScript. Clone it,
 
 | Layer | Choice |
 |---|---|
-| Runtime | Node.js 20+, ESM |
+| Runtime | Node.js, ESM |
 | Language | TypeScript (`nodenext`, strict) |
 | Framework | Express 5 |
 | Database | PostgreSQL |
@@ -133,7 +133,7 @@ All request and response bodies are JSON. Cookies are set automatically by the s
 | `PATCH` | `/users/me/password` | Bearer | `{ currentPassword, newPassword }` |
 | `DELETE` | `/users/me` | Bearer | `{ password }` |
 
-`/users/me/data` requires at least one field, enforced by a Zod `refine`. An email already taken returns `409`.
+`/users/me/data` requires at least one field, enforced by a Zod `refine`.
 
 `/users/me/password` and `DELETE /users/me` both re-verify the current password before acting, so a stolen access token alone is not enough to lock a user out of their own account.
 
@@ -188,11 +188,7 @@ npm install
 
 ### Configure
 
-```bash
-cp .env.example .env
-```
-
-Fill in the values, then create the schema:
+Copy `.env.example` to `.env` and fill in the values, then create the schema:
 
 ```bash
 npx prisma migrate dev
@@ -232,15 +228,20 @@ The server listens on `PORT`, 3000 by default.
 
 Tests are integration tests: they drive real HTTP requests through the full middleware chain with supertest, against a real PostgreSQL database. Nothing is mocked, so a passing suite means the routes genuinely work.
 
-Create a separate database and a `.env.test` pointing at it:
+Create a separate database:
 
 ```bash
-createdb auth_boilerplate_test
+psql -U postgres -c "CREATE DATABASE auth_boilerplate_test;"
+```
+
+Add a `.env.test` pointing at it, then:
+
+```bash
 npm run migrate:test
 npm test
 ```
 
-The suite refuses to start if `DATABASE_URL` does not name a test database, which makes it impossible to wipe a development or production table by accident. Test files run sequentially rather than in parallel, since they share one database.
+Each test file asserts that `DATABASE_URL` names a test database before touching anything, which makes it impossible to wipe a development or production table by accident. Files run sequentially rather than in parallel, since they share one database.
 
 ## Using this as a boilerplate
 
@@ -256,7 +257,7 @@ The suite refuses to start if `DATABASE_URL` does not name a test database, whic
 - Set `NODE_ENV=production` so cookies are sent with the `secure` flag.
 - Set `FRONTEND_URL` to the real origin. CORS with credentials cannot use a wildcard.
 - If your frontend and API sit on different domains, `sameSite: "strict"` will prevent the refresh cookie from ever being sent. Serve both from the same site, or switch to `sameSite: "none"`.
-- Behind a reverse proxy, add `app.set("trust proxy", 1)`, otherwise every client is rate limited as one.
+- Behind a reverse proxy, `app.set("trust proxy", 1)` must be set, otherwise every client is rate limited as one.
 - Run `npx prisma migrate deploy`, never `migrate dev`, outside development.
 - Replace the in-memory rate limit store with a shared one, such as Redis, as soon as you run more than one instance.
 - Schedule a cleanup of expired rows in `RefreshToken`. The table only grows otherwise.
@@ -265,16 +266,17 @@ The suite refuses to start if `DATABASE_URL` does not name a test database, whic
 
 Deliberate omissions, each a decision rather than an oversight:
 
-- Structured logging. `console.error` is a placeholder; pino is the intended replacement.
+- Structured logging. pino is installed and intended, but not wired up yet.
 - Centralized error middleware. Explicit `try/catch` was preferred for readability.
 - Email verification and password reset, which both need a mail provider.
 - Roles and permissions. Authentication is here, authorization is domain-specific.
 - OAuth providers.
 - Refresh token revocation on password change.
+- A `409` on profile update when the new email is already taken. It currently surfaces as a `500`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+2026 Yuman Khoufache. Free of rights. Use it, modify it, ship it, no attribution required.
 
 ## Author
 
